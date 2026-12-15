@@ -1,9 +1,9 @@
 // Records page: the dynasty's record book.
 
-import { ctx, app, $$, esc, team, seasonLabel } from './ui.js?v=20261214165604';
-import { recordBook, top, pollRecords } from './records.js?v=20261214165604';
-import { coachName, weekName } from './league.js?v=20261214165604';
-import { fmtPct } from './util.js?v=20261214165604';
+import { ctx, app, $$, esc, team, seasonLabel } from './ui.js?v=20261214170047';
+import { recordBook, top, pollRecords } from './records.js?v=20261214170047';
+import { coachName, weekName } from './league.js?v=20261214170047';
+import { fmtPct } from './util.js?v=20261214170047';
 
 const ui = { programSort: 'w', pollSort: 'ranked' };
 
@@ -56,20 +56,17 @@ export function renderRecords() {
   const gsub = x => ` ${seasonLabel(x.year)} · ${where(x.g)} · ${x.text}`;
   const pts = l => l.reduce((a, b) => a + (b || 0), 0);
   const setScores = (g, t) => (t === g.home ? g.homeLine.map((x, i) => `${x}-${g.awayLine[i]}`) : g.awayLine.map((x, i) => `${x}-${g.homeLine[i]}`)).join(', ');
-  const points = G.flatMap(g => [gameRow(g.home, g, `vs ${esc(g.away)}`), gameRow(g.away, g, `at ${esc(g.home)}`)].map(x => ({ ...x, v: pts(x.team === g.home ? g.homeLine : g.awayLine) })));
-  const kills = G.filter(g => g.homeH != null).flatMap(g => [{ ...gameRow(g.home, g, `vs ${esc(g.away)}`), v: g.homeH }, { ...gameRow(g.away, g, `at ${esc(g.home)}`), v: g.awayH }]);
-  // Most one-sided sweeps: the point margin of a 3-0 win.
-  const sweeps = G.filter(g => g.lR === 0).map(g => { const wl = g.w === g.home ? g.homeLine : g.awayLine, ll = g.w === g.home ? g.awayLine : g.homeLine; return { ...gameRow(g.w, g, `${setScores(g, g.w)} over ${esc(g.l)}`), v: pts(wl) - pts(ll) }; });
-  const combined = G.map(g => ({ who: `${tm(g.w)}`, team: null, year: g.year, g, text: `${g.wR}–${g.lR} over ${esc(g.l)}`, v: pts(g.homeLine) + pts(g.awayLine) }));
-  const longest = G.filter(g => g.innings >= 5).map(g => ({ ...gameRow(g.w, g, `${setScores(g, g.w)} over ${esc(g.l)}`), v: pts(g.homeLine) + pts(g.awayLine) }));
-  // The longest single sets (extra points past 25 or 15).
-  const longSets = G.flatMap(g => g.homeLine.map((x, i) => ({ g, i, h: x, a: g.awayLine[i] })).filter(x => Math.max(x.h, x.a) > (x.i === 4 ? 15 : 25)).map(x => ({ ...gameRow(x.h > x.a ? x.g.home : x.g.away, x.g, `set ${x.i + 1}: ${Math.max(x.h, x.a)}-${Math.min(x.h, x.a)} vs ${esc(x.h > x.a ? x.g.away : x.g.home)}`), v: x.h + x.a })));
+  // Duals: the points each team won (E), its sets (H), sweeps and totals.
+  const mine = (g, t, k) => (t === g.home ? g['home' + k] : g['away' + k]);
+  const scored = G.filter(g => g.homeE != null).flatMap(g => [{ ...gameRow(g.home, g, `vs ${esc(g.away)}`), v: g.homeE }, { ...gameRow(g.away, g, `at ${esc(g.home)}`), v: g.awayE }]);
+  const setsWon = G.filter(g => g.homeH != null).flatMap(g => [{ ...gameRow(g.home, g, `vs ${esc(g.away)}`), v: g.homeH }, { ...gameRow(g.away, g, `at ${esc(g.home)}`), v: g.awayH }]);
+  const sweeps = G.filter(g => g.lR === 0 && g.homeE != null).map(g => ({ ...gameRow(g.w, g, `${g.wR}–0 over ${esc(g.l)}`), v: mine(g, g.w, 'E') - mine(g, g.l, 'E') }));
+  const combined = G.filter(g => g.homeE != null).map(g => ({ who: `${tm(g.w)}`, team: null, year: g.year, g, text: `${g.wR}–${g.lR} over ${esc(g.l)}`, v: g.homeE + g.awayE }));
   const gamesHtml = `<div class="rec-grid">
-    ${board('Most points in a match', top(points, x => x.v), x => x.v, gsub)}
-    ${board('Most sets won in a dual', top(kills, x => x.v), x => x.v, gsub)}
-    ${board('Most one-sided sweep', top(sweeps, x => x.v), x => `+${x.v}`, gsub)}
+    ${board('Most points in a dual', top(scored, x => x.v), x => x.v, gsub)}
+    ${board('Most sets won in a dual', top(setsWon, x => x.v), x => x.v, gsub)}
+    ${board('Most one-sided sweep', top(sweeps, x => x.v), x => `+${x.v} points`, gsub)}
     ${board('Most combined points', top(combined, x => x.v), x => x.v, gsub)}
-    ${board('Longest five-set matches', top(longest, x => x.v), x => `${x.v} pts`, gsub)}
   </div>`;
 
   const C = B.coaches.map(c => ({ ...c, who: `<a class="team-link" href="#/coach/${encodeURIComponent(c.id)}">${esc(coachName(L, c.id))}</a>` }));

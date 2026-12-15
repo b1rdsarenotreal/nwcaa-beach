@@ -1,9 +1,9 @@
 // Dynasty record book: program totals, best single seasons, single-game
 // marks and coaching leaders, across every season in the league.
 
-import { records, isFinal, winnerOf, regSeasonChamps, conferences } from './standings.js?v=20261214165604';
-import { wsTeams } from './postseason.js?v=20261214165604';
-import { pct } from './util.js?v=20261214165604';
+import { records, isFinal, winnerOf, regSeasonChamps, conferences } from './standings.js?v=20261214170047';
+import { wsTeams } from './postseason.js?v=20261214170047';
+import { pct } from './util.js?v=20261214170047';
 
 export function recordBook(league) {
   const years = Object.keys(league.seasons).map(Number).sort((a, b) => a - b);
@@ -46,7 +46,7 @@ export function recordBook(league) {
     for (const g of played) {
       const n = Math.max(g.homeLine?.length || 0, g.awayLine?.length || 0);
       const w = winnerOf(g), l = w === g.home ? g.away : g.home;
-      games.push({ year: y, week: g.week, type: g.type, label: g.label, home: g.home, away: g.away, homeR: g.homeR, awayR: g.awayR, homeH: g.homeH, awayH: g.awayH, homeLine: g.homeLine || [], awayLine: g.awayLine || [], w, l, wR: Math.max(g.homeR, g.awayR), lR: Math.min(g.homeR, g.awayR), innings: n, source: g.source });
+      games.push({ year: y, week: g.week, type: g.type, label: g.label, home: g.home, away: g.away, homeR: g.homeR, awayR: g.awayR, homeH: g.homeH, awayH: g.awayH, homeE: g.homeE, awayE: g.awayE, homeLine: g.homeLine || [], awayLine: g.awayLine || [], w, l, wR: Math.max(g.homeR, g.awayR), lR: Math.min(g.homeR, g.awayR), innings: n, source: g.source });
     }
   }
   return { programs: Object.values(programs), seasons, games, coaches: Object.values(coaches).map(c => ({ ...c, teams: [...c.teams] })), years };

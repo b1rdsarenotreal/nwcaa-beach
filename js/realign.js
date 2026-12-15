@@ -8,9 +8,9 @@
 // what to apply; the plan is then marked applied or skipped in this save
 // (`league.realign[planId]`), which the hub reads back.
 
-import { NWCAA_SCHOOLS, NWCAA_CONFERENCES, NWCAA_PROGRAMS } from './nwcaa-schools.js?v=20261214165604';
-import { DEFAULT_LOGOS } from './logo-import.js?v=20261214165604';
-import { addConference, addTeam, draftRemoveTeam, deleteConference } from './league.js?v=20261214165604';
+import { NWCAA_SCHOOLS, NWCAA_CONFERENCES, NWCAA_PROGRAMS } from './nwcaa-schools.js?v=20261214170047';
+import { DEFAULT_LOGOS } from './logo-import.js?v=20261214170047';
+import { addConference, addTeam, draftRemoveTeam, deleteConference } from './league.js?v=20261214170047';
 
 export const REALIGN_KEY = 'nwcaa-realignment';
 // New schools start at this rating in each category; change it on the
