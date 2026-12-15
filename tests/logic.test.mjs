@@ -603,3 +603,32 @@ console.log(`${n} checks ok in ${Date.now() - t0} ms`);
   assert.deepEqual(P.pollRankMap(poll), { A: 1, B: 2, C: 2, D: 4, E: 4, F: 4, G: 7 });
   console.log('  tied poll ranks ok');
 }
+
+// Scorelines (js/scoreline.js, the owner's ask, Dec. 2026): the simulator
+// keeps every pair's set scores and they agree with the line score, sets
+// and points; typed scorelines parse, check and print like a box score.
+{
+  const SL = await import('../js/scoreline.js');
+  const A = { off: 80, pit: 78, def: 76 }, B = { off: 77, pit: 79, def: 72 };
+  for (let seed = 1; seed <= 300; seed++) {
+    const r = simulateGame(A, B, {}, { seed });
+    const entries = SL.SLOTS.map(sl => SL.slotEntry(r.score, sl));
+    const tot = SL.totalsFrom(entries);
+    assert.equal(tot.homeE, r.home.E); assert.equal(tot.awayE, r.away.E);
+    assert.equal(tot.homeH, r.home.H); assert.equal(tot.awayH, r.away.H);
+    SL.SLOTS.forEach((sl, i) => {
+      const c = SL.checkEntry(sl, entries[i].s, false);
+      assert.ok(!c.error, `${sl.key} ${JSON.stringify(entries[i])}: ${c.error}`);
+      const w = SL.setsWon(entries[i].s);
+      assert.equal(r.homeLine[i], w.h); assert.equal(r.awayLine[i], w.a);
+    });
+  }
+  const p = SL.parseLine('21-17, 19-21, 15-12');
+  assert.equal(SL.checkEntry(SL.SLOTS[0], SL.toHomeAway(p.sets, false), false).winner, 'away');
+  assert.ok(SL.checkEntry(SL.SLOTS[0], [[21, 20], [21, 10]], false).error, 'won by two');
+  assert.ok(!SL.checkEntry(SL.SLOTS[0], [[24, 22], [21, 10]], false).error);
+  assert.ok(SL.checkEntry(SL.SLOTS[0], [[25, 21], [21, 10]], false).error, 'past 21 only by two');
+  assert.ok(SL.checkEntry(SL.SLOTS[0], [[21, 10], [21, 10], [15, 3]], false).error);
+  assert.equal(SL.lineText({ s: [[17, 21], [21, 19], [12, 15]] }, false), '21-17, 19-21, 15-12');
+  console.log('  scorelines ok');
+}

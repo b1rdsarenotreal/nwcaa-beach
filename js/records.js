@@ -1,9 +1,9 @@
 // Dynasty record book: program totals, best single seasons, single-game
 // marks and coaching leaders, across every season in the league.
 
-import { records, isFinal, winnerOf, regSeasonChamps, conferences } from './standings.js?v=20261214170047';
-import { wsTeams } from './postseason.js?v=20261214170047';
-import { pct } from './util.js?v=20261214170047';
+import { records, isFinal, winnerOf, regSeasonChamps, conferences } from './standings.js?v=20261214174539';
+import { wsTeams } from './postseason.js?v=20261214174539';
+import { pct } from './util.js?v=20261214174539';
 
 export function recordBook(league) {
   const years = Object.keys(league.seasons).map(Number).sort((a, b) => a - b);

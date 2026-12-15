@@ -12,10 +12,10 @@
 // usual level: USC 95, UCLA 93, TCU 92, Florida State 90, LSU 88 ... Minnesota
 // Duluth 45 (no varsity beach program in real life; the owner's list).
 
-import { DEFAULT_LOGOS } from './logo-import.js?v=20261214170047';
-import { foundingChanges, playsHere } from './founding.js?v=20261214170047';
+import { DEFAULT_LOGOS } from './logo-import.js?v=20261214174539';
+import { foundingChanges, playsHere } from './founding.js?v=20261214174539';
 // For the tests: the same module instance the app uses.
-export { setFounding } from './founding.js?v=20261214170047';
+export { setFounding } from './founding.js?v=20261214174539';
 
 export const START_YEAR = 2030;
 

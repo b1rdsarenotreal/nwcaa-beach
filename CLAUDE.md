@@ -52,6 +52,12 @@ aren't ported there, or theirs here, unless the owner asks.
   won in its flight (0-2), `homeR`/`awayR` flights won, `homeH`/`awayH` sets
   won, `homeE`/`awayE` points scored; a record's `rs`/`ra` are flights won
   and lost (shown as flights everywhere).
+- Scorelines (`js/scoreline.js`, the owner's ask, Dec. 2026): a dual keeps
+  each pair's set scores in `g.score` (`[{ s: [[home, away]…] }]`, one per
+  pair). The simulator writes them; the score editor takes them typed away
+  team first ("21-17, 19-21, 15-12"), each filling its pair's column; the box
+  score prints them from the winner's side. Hand entries without them have
+  no `g.score`; the hub ignores it.
 - Win chances: `winProbability`, a logistic fit (`WP_SLOPE`, `WP_HOME`) to
   simulated duals; the test checks it against the simulator.
 - Season: spring. Week 1 is the week of the fourth Friday in February of

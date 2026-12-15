@@ -73,6 +73,29 @@ with sync_playwright() as p:
     assert "P5" in t and "Flt" in t, t
     shot(pg, "b-box"); pg.keyboard.press("Escape")
 
+    # Scorelines typed in (away first): each fills its column, a bad one is
+    # refused, and the box score prints them from the winner's side.
+    pg.locator(".game:not(.final)[data-game]").first.click(); pg.wait_for_timeout(200)
+    lines = ['21-17, 21-15', '17-21, 21-19, 15-12', '19-21, 18-21', '21-12, 21-19', '22-24, 21-18, 13-15']
+    assert pg.locator("#m-lines input").count() == len(lines)
+    for i, v in enumerate(lines): pg.fill(f'#m-lines input[data-slot="{i}"]', v)
+    pg.fill('#m-lines input[data-slot="0"]', '21-20, 21-10')
+    assert pg.locator('#m-lines input.bad').count() == 1, "a bad set is marked"
+    pg.click("#m-save"); pg.wait_for_timeout(150)
+    assert "finished set" in pg.locator("#toast").inner_text(), pg.locator("#toast").inner_text()
+    pg.fill('#m-lines input[data-slot="0"]', lines[0])
+    shot(pg, "b-lines")
+    pg.click("#m-save"); pg.wait_for_timeout(200)
+    assert "saved" in pg.locator("#toast").inner_text(), pg.locator("#toast").inner_text()
+    g = pg.evaluate("""async () => { const S = await import('./js/store.js'); const l = await S.loadLeague(); const s = l.seasons[l.currentYear]; return s.games.filter(g => g.score && g.source === 'manual').map(g => ({ hl: g.homeLine, al: g.awayLine, id: g.id }))[0]; }""")
+    assert g, "the scorelines are kept on the match"
+    assert g["al"] == [2, 2, 0, 2, 1] and g["hl"] == [0, 1, 2, 0, 2], g
+    pg.evaluate(f"document.querySelector('dialog')?.close()")
+    pg.locator(f'.game.final[data-game="{g["id"]}"]').first.click(); pg.wait_for_timeout(200)
+    t = pg.locator("dialog").inner_text()
+    assert "SCORES" in t.upper() and " d. " in t, t
+    shot(pg, "b-box-lines"); pg.keyboard.press("Escape")
+
     # A bracket from NWCAA Dynasty's bracket editor (its library database):
     # listed as a tournament format for a conference it fits.
     pg.evaluate("""async () => { const C = await import('./js/custom-bracket.js'); const br = C.finish({ ...C.poolPlayTemplate({ teams: 6, pools: 2, advance: 'final' }), id: 'b-ui' }, 'UI pools');

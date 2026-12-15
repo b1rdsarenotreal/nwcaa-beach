@@ -9,10 +9,11 @@
 // The result keeps the field names the rest of the app uses for every game:
 // homeLine / awayLine are the SETS each team won in each flight (flight i is
 // line[i]: 2-0, 2-1, 1-2 or 0-2), R is flights won, H is sets won and E is
-// points scored, and `innings` is the number of flights (always 5).
+// points scored, `innings` the number of flights (always 5) and `score`
+// each pair's set scores ({ s: [[home, away], …] }, js/scoreline.js).
 // A simulation is only a suggestion — the commissioner reviews and saves it.
 
-import { rng as makeRng } from './util.js?v=20261214170047';
+import { rng as makeRng } from './util.js?v=20261214174539';
 
 export const OVR_WEIGHTS = { off: 0.4, pit: 0.3, def: 0.3 };
 const ovrExact = t => t.off * OVR_WEIGHTS.off + t.pit * OVR_WEIGHTS.pit + t.def * OVR_WEIGHTS.def;
@@ -55,15 +56,18 @@ export function simulateGame(homeTeam, awayTeam, game = {}, { seed, volatility =
   const neutral = !!game.neutral;
   const homeLine = [], awayLine = [];
   const won = { home: 0, away: 0 }, pts = { home: 0, away: 0 }, sets = { home: 0, away: 0 };
+  const score = []; // each pair's set scores (js/scoreline.js)
   for (let f = 0; f < FLIGHTS; f++) {
     const pairs = { home: pairOf(homeTeam, f, r), away: pairOf(awayTeam, f, r) };
-    const w = { home: 0, away: 0 };
+    const w = { home: 0, away: 0 }, line = [];
     for (let set = 1; set <= 3 && w.home < 2 && w.away < 2; set++) {
       const p = playSet(pairs, set === 3 ? THIRD_TO : SET_TO, r() < 0.5 ? 'home' : 'away', neutral, volatility, r);
       pts.home += p.home; pts.away += p.away;
+      line.push([p.home, p.away]);
       w[p.home > p.away ? 'home' : 'away']++;
     }
     homeLine.push(w.home); awayLine.push(w.away);
+    score.push({ s: line });
     sets.home += w.home; sets.away += w.away;
     won[w.home > w.away ? 'home' : 'away']++;
   }
@@ -71,7 +75,7 @@ export function simulateGame(homeTeam, awayTeam, game = {}, { seed, volatility =
     homeLine, awayLine,
     home: { R: won.home, H: sets.home, E: pts.home },
     away: { R: won.away, H: sets.away, E: pts.away },
-    innings: FLIGHTS, runRule: false,
+    innings: FLIGHTS, runRule: false, score,
   };
 }
 
